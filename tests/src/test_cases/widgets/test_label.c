@@ -589,6 +589,24 @@ void test_label_get_letter_on_recolor_last_line_ends_with_cmd(void)
     lv_label_is_char_under_pos(label, &pos);
 }
 
+void test_label_recolor_escaped_cmd_char(void)
+{
+    /*"##" is drawn as a single '#', so it has to be measured as one too*/
+    lv_label_set_text(label, "Item #1 done");
+    lv_obj_update_layout(label);
+    const int32_t expected_width = lv_obj_get_width(label);
+
+    lv_label_set_recolor(label, true);
+    lv_label_set_text(label, "Item ##1 done");
+    lv_obj_update_layout(label);
+    TEST_ASSERT_EQUAL_INT32(expected_width, lv_obj_get_width(label));
+
+    /*A color command after the escaped character still works*/
+    lv_label_set_text(label, "Item ##1 #00ff00 done#");
+    lv_obj_update_layout(label);
+    TEST_ASSERT_EQUAL_INT32(expected_width, lv_obj_get_width(label));
+}
+
 static void get_letter_on_last_line_ends_in_color_param(const char * text)
 {
     /*The last line ends inside the color parameter, so the recolor state machine is
